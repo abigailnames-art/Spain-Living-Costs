@@ -18,7 +18,6 @@ categories = {
         "weight": 0.30,
         "indicators": {
             "Ratio of employed between 20-64 to economically active population (percentage)_Average": True,
-            "Unemployment rate (percentage)_Average": False,
             "Economic activity rate (Percentage)_Average": True,
             "Proportion of population aged 25-64 with ISCED level 5, 6, 7 or 8 as the highest level of education (percentage)_Average": True,
         },
