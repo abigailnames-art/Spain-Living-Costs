@@ -2,7 +2,7 @@
 import pandas as pd
 from pathlib import Path
 
-# LOAD DATA
+# load data
 project_root = Path(__file__).resolve().parents[1]
 
 master = pd.read_csv(project_root / "Data/Clean/master_city_data.csv")
@@ -12,7 +12,7 @@ income = "Average disposable annual income per person (Euros)_Average"
 rent = "Average monthly rent (Euros)_Average"
 home = "Average home price (Euros)_Average"
 
-# Use the same 96 complete cities
+
 df = master[["City", income, rent, home]].merge(
     scores[["City", "Employment_Score", "Quality of Life_Score"]],
     on="City",
@@ -24,7 +24,7 @@ print("=" * 70)
 print(f"Cities compared: {len(df)}")
 
 
-# WINSORIZED MIN-MAX NORMALIZATION
+# winsorized min-max normalization function
 def winsorized_min_max(series, higher_is_better=True):
     q1 = series.quantile(0.25)
     q3 = series.quantile(0.75)
@@ -39,7 +39,7 @@ def winsorized_min_max(series, higher_is_better=True):
     return scaled if higher_is_better else 100 - scaled
 
 
-# Normalize each indicator
+# normalize each indicator
 df["Income_Score"] = winsorized_min_max(df[income], True)
 df["Rent_Score"] = winsorized_min_max(df[rent], False)
 df["Home_Price_Score"] = winsorized_min_max(df[home], False)
@@ -68,7 +68,6 @@ df["Affordability_C"] = (
 
 
 # CALCULATE OVERALL SCORES
-# Category weights remain fixed at 40/30/30
 for model in ["A", "B", "C"]:
     df[f"Overall_{model}"] = (
         df[f"Affordability_{model}"] * 0.40
@@ -83,14 +82,14 @@ for model in ["A", "B", "C"]:
     )
 
 
-# RANK CORRELATIONS
+# rank correlations
 print("\nRANK CORRELATIONS (SPEARMAN)")
 print("-" * 70)
 print(df[["Rank_A", "Rank_B", "Rank_C"]]
       .corr(method="spearman").round(4))
 
 
-# TOP 10 FOR EACH MODEL
+# TOP 10 
 models = {
     "A": "EQUAL WEIGHTS (33.3% EACH)",
     "B": "CURRENT APPROACH (50/25/25)",
@@ -109,7 +108,7 @@ for model, label in models.items():
     )
 
 
-# BIGGEST RANK CHANGES
+# rank changes
 for model, label in [("A", "Equal vs. Current"),
                      ("C", "Income Emphasis vs. Current")]:
 
@@ -127,7 +126,7 @@ for model, label in [("A", "Equal vs. Current"),
     )
 
 
-# SAVE RESULTS
+
 output_columns = [
     "City", "Income_Score", "Rent_Score", "Home_Price_Score",
     "Affordability_A", "Affordability_B", "Affordability_C",

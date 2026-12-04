@@ -2,7 +2,7 @@
 import pandas as pd
 from pathlib import Path
 
-# LOAD DATA
+# load data
 project_root = Path(__file__).resolve().parents[1]
 scores_path = project_root / "Data" / "Clean" / "city_scores.csv"
 
@@ -12,7 +12,7 @@ income = "Average disposable annual income per person (Euros)_Average"
 rent = "Average monthly rent (Euros)_Average"
 home = "Average home price (Euros)_Average"
 
-# Use the same 96 complete cities
+
 required = [
     "City", income, rent, home,
     "Employment_Score", "Quality of Life_Score",
@@ -45,7 +45,7 @@ def winsorized_min_max(series, higher_is_better=True):
     return scaled if higher_is_better else 100 - scaled
 
 
-# Normalize affordability indicators
+# normalize affordability indicators
 df["Income_Score"] = winsorized_min_max(df[income], True)
 df["Rent_Score"] = winsorized_min_max(df[rent], False)
 df["Home_Price_Score"] = winsorized_min_max(df[home], False)
@@ -93,7 +93,7 @@ rank_cols = ["Rank_A", "Rank_B", "Rank_C"]
 print(df[rank_cols].corr(method="spearman").round(4))
 
 
-# CHECK REBUILT CURRENT MODEL AGAINST SAVED MODEL
+# Check new vs old model
 df["Saved_Overall_Rank"] = (
     df["Overall_Score"]
     .rank(ascending=False, method="min")
@@ -121,7 +121,7 @@ for model in models:
     )
 
 
-# BIGGEST RANK CHANGES
+# rank changes
 for model, label in [
     ("B", "Equal vs. Current"),
     ("C", "Affordability Emphasis vs. Current"),
@@ -140,7 +140,7 @@ for model, label in [
     )
 
 
-# SAVE RESULTS
+
 output_columns = [
     "City", "Affordability_Test",
     "Employment_Score", "Quality of Life_Score",

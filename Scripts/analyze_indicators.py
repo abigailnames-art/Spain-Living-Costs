@@ -21,13 +21,13 @@ indicators = [
     "Total criminal offences (Per 1000 people)_Average",
 ]
 
-# Keep only the selected indicators
+# Keep only  selected indicators
 indicator_data = df[indicators]
 
-# Calculate pairwise correlations
+# calculate correlation matrix
 correlations = indicator_data.corr()
 
-# Display the correlation matrix
+# display correlation matrix
 print("INDICATOR CORRELATION ANALYSIS")
 print("=" * 50)
 print(f"Number of cities: {len(df)}")
@@ -36,7 +36,7 @@ print(f"Number of indicators: {len(indicators)}")
 print("\nCorrelation matrix:")
 print(correlations.round(2).to_string())
 
-# Find strongly related pairs, excluding self-correlations
+# Find strongly related pairs
 print("\nStrong indicator relationships (absolute correlation >= 0.70):")
 
 for i in range(len(indicators)):
@@ -52,8 +52,7 @@ for i in range(len(indicators)):
 
 print("\nAnalysis complete.")
 
-# Check whether employment ratio and unemployment rate are redundant
-
+#look for redundancy
 employment_column = (
     "Ratio of employed between 20-64 to economically active population (percentage)_Average"
 )

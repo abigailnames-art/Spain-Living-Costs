@@ -336,7 +336,7 @@ with col3:
         help="How important are transportation, green space, life expectancy, and safety?"
     )
 
-# Display total weight
+# display total weight
 total_weight = (
     affordability_weight
     + employment_weight
@@ -376,7 +376,7 @@ st.write(
     "Explore 112 Spanish cities and hover over a marker "
     "to discover more about each city."
 )
-# Choose what the map displays
+#  map display
 map_metric = st.selectbox(
     "Color cities by:",
     [
@@ -387,7 +387,7 @@ map_metric = st.selectbox(
     ]
 )
 
-# Select the score used to color the map
+# select the score used to color the map
 metric_columns = {
     "Personalized Score": "Personalized_Score",
     "Affordability": "Affordability_Score",
@@ -480,7 +480,7 @@ for _, city in top_cities.iterrows():
 
     with st.container(border=True):
 
-        # City heading
+        # city heading
         col1, col2 = st.columns([4, 1])
 
         with col1:
@@ -492,7 +492,7 @@ for _, city in top_cities.iterrows():
                 f"{city['Personalized_Score']:.2f}"
             )
 
-        # Category scores
+        # category scores
         score1, score2, score3 = st.columns(3)
 
         with score1:

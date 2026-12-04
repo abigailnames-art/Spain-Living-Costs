@@ -2,10 +2,10 @@
 import pandas as pd
 from scipy.stats import spearmanr
 
-# Load data
+# load data
 df = pd.read_csv("Data/Clean/master_city_data.csv")
 
-# Identify inconsistently named columns automatically
+# identify inconsistently named columns
 employment_ratio = next(
     c for c in df.columns
     if c.startswith("Ratio of employed between 20-64")
@@ -18,7 +18,7 @@ education = next(
     and c.endswith("_Average")
 )
 
-# Define all 12 scoring indicators
+# define all scoring indicators
 categories = {
     "Affordability": {
         "Average disposable annual income per person (Euros)_Average": True,
@@ -40,7 +40,7 @@ categories = {
     },
 }
 
-# Same indicators and cities will be used in all three models
+# same indicators and cities will be used in all three models
 all_indicators = [
     column
     for category in categories.values()
@@ -59,14 +59,14 @@ print(f"Cities excluded from comparison: {len(df) - len(comparison_df)}")
 if len(comparison_df) == 0:
     raise ValueError("No complete cities found.")
 
-# Category weights
+# category weights
 category_weights = {
     "Affordability": 0.40,
     "Employment": 0.30,
     "Quality of Life": 0.30,
 }
 
-# Affordability indicator weights
+# affordability indicator weights
 affordability_weights = {
     "Average disposable annual income per person (Euros)_Average": 0.50,
     "Average monthly rent (Euros)_Average": 0.25,
@@ -131,7 +131,7 @@ def calculate_model(data, cap_population, method):
 
             scores[f"{column}_Score"] = indicator_score.values
 
-    # Calculate category scores
+    # calculate category scores
     for category, indicators in categories.items():
 
         indicator_scores = [
@@ -148,7 +148,7 @@ def calculate_model(data, cap_population, method):
                 indicator_scores
             ].mean(axis=1)
 
-    # Calculate overall score
+    # calculate overall score
     scores["Overall_Score"] = sum(
         scores[f"{category}_Score"] * weight
         for category, weight in category_weights.items()
@@ -183,7 +183,7 @@ model_96 = calculate_model(
     "winsorized"
 )
 
-# Compare results
+# compare results
 results = {
     "Original min-max (112 bounds)": model_original,
     "Winsorized (112 bounds)": model_112,
@@ -209,7 +209,7 @@ for name_a, name_b in pairs:
     print(f"vs. {name_b}")
     print(f"Spearman correlation: {correlation:.4f}")
 
-# Compare top 10 cities
+# compare top 10 cities
 print("\nTOP 10 CITY RANKINGS")
 print("=" * 55)
 
@@ -221,7 +221,7 @@ for name, model in results.items():
         ].head(10).round(2).to_string(index=False)
     )
 
-# Show biggest ranking changes between the two winsorized models
+# show biggest ranking changes between the two winsorized models
 comparison = pd.DataFrame({
     "City": model_112["City"],
     "Rank_112": model_112["Rank"].values,

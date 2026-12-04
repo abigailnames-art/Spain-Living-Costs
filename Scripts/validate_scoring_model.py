@@ -6,7 +6,7 @@ df = pd.read_csv("Data/Clean/city_scores.csv")
 print("SCORING MODEL VALIDATION")
 print("=" * 40)
 
-# Check how many cities received each category score
+# check how many cities received each category score
 for category in ["Affordability", "Employment", "Quality of Life"]:
     score_col = f"{category}_Score"
     coverage_col = f"{category}_Coverage"
@@ -15,13 +15,13 @@ for category in ["Affordability", "Employment", "Quality of Life"]:
     print("Cities with scores:", df[score_col].notna().sum())
     print("Average coverage:", round(df[coverage_col].mean(), 1), "%")
 
-# Show cities without an overall score
+# show cities without an overall score
 missing = df[df["Overall_Score"].isna()]
 
 print("\nCities without overall scores:")
 print(", ".join(missing["City"].tolist()))
 
-# Check whether scores are within the expected range
+# check whether scores are within the expected range
 print("\nScore ranges:")
 for col in [
     "Affordability_Score",
@@ -34,7 +34,7 @@ for col in [
         f"maximum={df[col].max():.2f}"
     )
 
-# Inspect category scores for the top-ranked cities
+# inspect category scores for the top-ranked cities
 
 print("\nTop 10 cities:")
 top10 = (

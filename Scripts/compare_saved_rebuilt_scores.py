@@ -1,11 +1,11 @@
 
 import pandas as pd
 
-# Load the master dataset and saved scoring results
+# load  master dataset and saved scoring results
 master = pd.read_csv("Data/Clean/master_city_data.csv")
 saved = pd.read_csv("Data/Clean/city_scores.csv")
 
-# Find indicator columns automatically where names have varied
+# Find indicator columns  where names have varied
 employment_ratio = next(
     c for c in master.columns
     if c.startswith("Ratio of employed between 20-64")
@@ -18,7 +18,7 @@ education = next(
     and c.endswith("_Average")
 )
 
-# Define indicators and whether higher values are better
+# define indicators and whether higher values are better
 categories = {
     "Affordability": {
         "Average disposable annual income per person (Euros)_Average": True,
@@ -40,7 +40,7 @@ categories = {
     },
 }
 
-# Rebuild indicator scores using original min-max normalization
+# Rebuild indicator scores 
 rebuilt = master[["City"]].copy()
 
 for category, indicators in categories.items():
@@ -61,7 +61,7 @@ for category, indicators in categories.items():
 
         rebuilt[f"{column}_Score"] = score
 
-# Rebuild category scores using the original minimum coverage rule
+# rebuild category scores using the original minimum coverage rule
 for category, indicators in categories.items():
     score_columns = [
         f"{column}_Score" for column in indicators
@@ -75,7 +75,7 @@ for category, indicators in categories.items():
         .where(available >= minimum_required)
     )
 
-# Rebuild overall scores using original category weights
+# rebuild overall scores using original category weights
 rebuilt["Overall_Score"] = (
     rebuilt["Affordability_Score"] * 0.40
     + rebuilt["Employment_Score"] * 0.30
@@ -90,14 +90,14 @@ rebuilt["Overall_Score"] = (
     ].notna().all(axis=1)
 )
 
-# Merge saved and rebuilt results
+# merge saved and rebuilt results
 comparison = saved.merge(
     rebuilt,
     on="City",
     suffixes=("_saved", "_rebuilt")
 )
 
-# Compare category and overall scores
+# compare category and overall scores
 score_columns = [
     "Affordability_Score",
     "Employment_Score",
@@ -123,7 +123,7 @@ for column in score_columns:
     print(f"Maximum absolute difference: {differences.max():.8f}")
     print(f"Mean absolute difference: {differences.mean():.8f}")
 
-# Show cities with the largest overall score differences
+# show cities with the largest overall score differences
 comparison["Overall_Difference"] = (
     comparison["Overall_Score_saved"]
     - comparison["Overall_Score_rebuilt"]

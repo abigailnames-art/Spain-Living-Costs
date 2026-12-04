@@ -135,7 +135,7 @@ for category, details in categories.items():
                 * 100
             )
 
-        # Reverse indicators where lower values are better
+        # reverse indicators where lower values are better
         if not settings["higher_is_better"]:
             scores = 100 - scores
 
@@ -176,7 +176,7 @@ for category, details in categories.items():
     available_count = df[score_columns].notna().sum(axis=1)
     total_count = len(score_columns)
 
-    # Require at least half the indicators
+    # require at least half the indicators
     minimum_required = (total_count + 1) // 2
 
     df[f"{category}_Coverage"] = (
@@ -185,7 +185,7 @@ for category, details in categories.items():
 
     if category == "Affordability":
 
-        # Reweight available indicators proportionally
+        # reweight available indicators
         weighted_total = pd.Series(0.0, index=df.index)
         available_weight = pd.Series(0.0, index=df.index)
 
@@ -208,7 +208,7 @@ for category, details in categories.items():
 
     else:
 
-        # Equal weighting for indicators in other categories
+        # equal weighting for indicators in other categories
         category_score = df[score_columns].mean(axis=1)
 
     df[f"{category}_Score"] = category_score.where(

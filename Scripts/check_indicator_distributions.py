@@ -2,13 +2,13 @@
 import pandas as pd
 from pathlib import Path
 
-# Load master dataset
+# Load data
 project_root = Path(__file__).resolve().parents[1]
 data_path = project_root / "Data" / "Clean" / "master_city_data.csv"
 
 df = pd.read_csv(data_path)
 
-# Indicators used in the affordability model
+
 indicators = {
     "Income": "Average disposable annual income per person (Euros)_Average",
     "Rent": "Average monthly rent (Euros)_Average",

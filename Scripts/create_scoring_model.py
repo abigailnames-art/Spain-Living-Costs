@@ -4,7 +4,7 @@ import pandas as pd
 # Load the master dataset
 df = pd.read_csv("Data/Clean/master_city_data.csv")
 
-# Define indicators and whether higher or lower values are better
+# define indicators and whether higher or lower values are better
 categories = {
     "Affordability": {
         "weight": 0.40,
@@ -35,8 +35,8 @@ categories = {
     },
 }
 
-# Normalize each indicator to 0-100
-# Reverse indicators where lower values are better.
+# normalize each indicator to 0-100
+# reverse indicators where lower values are better.
 for category, details in categories.items():
     for column, higher_is_better in details["indicators"].items():
         values = df[column]
@@ -57,7 +57,7 @@ for category, details in categories.items():
 
             df[score_column] = normalized
 
-# Calculate category scores and coverage
+# calculate category scores and coverage
 for category, details in categories.items():
     score_columns = [
         f"{column}_Score"
@@ -71,13 +71,13 @@ for category, details in categories.items():
 
     category_score = df[score_columns].mean(axis=1)
 
-    # Require at least half the indicators in the category
+    # require at least half the indicators in the category
     minimum_required = (total_count + 1) // 2
     df[f"{category}_Score"] = category_score.where(
         available_count >= minimum_required
     )
 
-# Calculate overall score only when all three category scores exist
+# calculate overall score only when all three category scores exist
 category_score_columns = [
     "Affordability_Score",
     "Employment_Score",
@@ -99,7 +99,7 @@ df["Overall_Rank"] = (
     .where(all_categories_available)
 )
 
-# Save scores separately
+
 output_file = "Data/Clean/city_scores.csv"
 df.to_csv(output_file, index=False)
 

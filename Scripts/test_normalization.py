@@ -1,15 +1,15 @@
 
 import pandas as pd
 
-# Load master dataset
+# load data
 df = pd.read_csv("Data/Clean/master_city_data.csv")
 
-# Select the affordability indicators
+# select affordability indicators
 income = "Average disposable annual income per person (Euros)_Average"
 rent = "Average monthly rent (Euros)_Average"
 home_price = "Average home price (Euros)_Average"
 
-# Select the employment and quality-of-life scores
+# select employment and quality-of-life scores
 current_scores = pd.read_csv("Data/Clean/city_scores.csv")
 
 df = df.merge(
@@ -20,7 +20,7 @@ df = df.merge(
     how="left"
 )
 
-# Keep cities with complete data for all five required measures
+# keep cities with complete data for all five required measures
 required_columns = [
     income,
     rent,
@@ -31,7 +31,7 @@ required_columns = [
 
 df = df.dropna(subset=required_columns).copy()
 
-# Normalize using min-max scaling
+# normalize using min-max scaling
 def min_max(series, higher_is_better):
     result = (
         (series - series.min()) /
@@ -44,7 +44,7 @@ def min_max(series, higher_is_better):
     return result
 
 
-# Normalize using percentile ranking
+# normalize using percentile ranking
 def percentile_score(series, higher_is_better):
     result = series.rank(pct=True) * 100
 
@@ -54,7 +54,7 @@ def percentile_score(series, higher_is_better):
     return result
 
 
-# Calculate affordability scores for both methods
+# calculate affordability scores for both methods
 for method, function in [
     ("MinMax", min_max),
     ("Percentile", percentile_score)
@@ -89,7 +89,7 @@ for method, function in [
     )
 
 
-# Compare rankings
+# compare rankings
 correlation = df["MinMax_Rank"].corr(
     df["Percentile_Rank"],
     method="spearman"
@@ -117,7 +117,7 @@ print(
     ].head(10).round(2).to_string(index=False)
 )
 
-# Identify cities with the biggest ranking changes
+# identify cities with the biggest ranking changes
 df["Rank_Change"] = (
     df["MinMax_Rank"] - df["Percentile_Rank"]
 )

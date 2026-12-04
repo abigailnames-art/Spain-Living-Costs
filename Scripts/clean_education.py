@@ -1,36 +1,36 @@
 import pandas as pd
 
-# File locations
+
 input_file = "Data/Raw/Training and Education.xlsx"
 output_file = "Data/Clean/education_clean.csv"
 
-# Read the Excel file
+
 df = pd.read_excel(input_file, header=6)
 
-# Rename the first column
+# rename first column
 df = df.rename(columns={df.columns[0]: "label"})
 
-# Remove extra spaces from labels
+# remove spaces
 df["label"] = df["label"].astype(str).str.strip()
 
-# The remaining columns are years
+# remaining columns are years
 year_columns = df.columns[1:]
 
-# Convert year values to numbers
+# make years into numbers
 for col in year_columns:
     df[col] = pd.to_numeric(df[col], errors="coerce")
 
-# Remove National Total
+# remove National Total
 df = df[df["label"] != "National Total"].copy()
 
-# Variable we want to keep
+# variables we want
 variable_to_keep = (
     "Proportion of population aged 25-64 with ISCED level 5, 6, 7 or 8 "
     "as the highest level of education (percentage)"
 )
 
-# Identify city rows
-# Each city header is followed by the day care/school variable.
+# identify city rows
+
 city_rows = (
     df[year_columns].isna().all(axis=1)
     & df["label"].shift(-1).eq(
@@ -38,20 +38,20 @@ city_rows = (
     )
 )
 
-# Create the City column
+# create city column
 df["City"] = df["label"].where(city_rows)
 df["City"] = df["City"].ffill()
 
-# Keep only our selected variable
+# keep only selected variable
 df = df[df["label"] == variable_to_keep].copy()
 
-# Keep only rows that belong to a city
+# keep only rows that belong to a city
 df = df[df["City"].notna()].copy()
 
-# Calculate average using available years only
+# calculate average
 df["Average"] = df[year_columns].mean(axis=1, skipna=True)
 
-# Count how many years are available
+# count available years
 df["Years Available"] = df[year_columns].notna().sum(axis=1)
 
 # Keep useful columns
@@ -62,12 +62,12 @@ cleaned = df[[
     "Years Available"
 ]]
 
-# Rename the variable column
+# rename the variable column
 cleaned = cleaned.rename(columns={
     "label": "Variable"
 })
 
-# Save the cleaned dataset
+
 cleaned.to_csv(output_file, index=False)
 
 print("Education data cleaned successfully!")

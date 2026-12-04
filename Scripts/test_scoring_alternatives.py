@@ -1,23 +1,23 @@
 
 import pandas as pd
 
-# Load the master dataset and current scoring results
+# load data
 df = pd.read_csv("Data/Clean/master_city_data.csv")
 current_scores = pd.read_csv("Data/Clean/city_scores.csv")
 
-# Merge existing employment and quality-of-life scores
+# merge employment and quality-of-life scores
 df = df.merge(
     current_scores[["City", "Employment_Score", "Quality of Life_Score"]],
     on="City",
     how="left"
 )
 
-# Identify affordability indicators
+# identify affordability indicators
 income = "Average disposable annual income per person (Euros)_Average"
 rent = "Average monthly rent (Euros)_Average"
 home_price = "Average home price (Euros)_Average"
 
-# Normalize indicators to a 0-100 scale
+# normalize indicators to a 0-100 scale
 def normalize(series, higher_is_better):
     minimum = series.min()
     maximum = series.max()
@@ -36,7 +36,7 @@ def normalize(series, higher_is_better):
     return scores
 
 
-# Calculate individual affordability indicator scores
+# calculate individual affordability indicator scores
 df["Income_Score"] = normalize(df[income], True)
 df["Rent_Score"] = normalize(df[rent], False)
 df["Home_Price_Score"] = normalize(df[home_price], False)
@@ -81,7 +81,7 @@ df["Model_C_Affordability"] = (
     .all(axis=1)
 )
 
-# Calculate overall scores using the existing category weights
+# calculate overall scores using the existing category weights
 for model in ["A", "B"]:
     affordability_column = f"Model_{model}_Affordability"
 
@@ -92,7 +92,7 @@ for model in ["A", "B"]:
     )
 
 
-# Calculate Model C overall score
+# calculate Model C overall score
 df["Model_C_Overall"] = (
     df["Model_C_Affordability"] * 0.40
     + df["Employment_Score"] * 0.30
@@ -103,7 +103,7 @@ df["Model_C_Rank"] = (
     df["Model_C_Overall"].rank(ascending=False, method="min")
 )
 
-# Rank cities under each model
+# rank cities under each model
 df["Model_A_Rank"] = (
     df["Model_A_Overall"].rank(ascending=False, method="min")
 )
@@ -113,7 +113,7 @@ df["Model_B_Rank"] = (
 )
 
 
-# Compare results
+# compare results
 comparison = df.dropna(
     subset=["Model_A_Overall", "Model_B_Overall"]
 ).copy()

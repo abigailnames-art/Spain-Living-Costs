@@ -59,7 +59,6 @@ other_categories = {
 
 # ============================================================
 # 3. REBUILD WINSORIZED INDICATOR SCORES
-#    Bounds calculated using all 112 cities
 # ============================================================
 
 scores = pd.DataFrame({"City": df["City"]})
@@ -214,7 +213,7 @@ print("Cities with rent data:", df["Average monthly rent (Euros)_Average"].notna
 print(f"Model A ranked cities: {model_a['Overall_Score'].notna().sum()}")
 print(f"Model B ranked cities: {model_b['Overall_Score'].notna().sum()}")
 
-# Compare cities ranked by both models
+# compare cities ranked by both models
 comparison = model_a.merge(
     model_b,
     on="City",
@@ -236,7 +235,7 @@ correlation = spearmanr(
 print(f"Cities compared in both models: {len(common)}")
 print(f"Spearman correlation: {correlation:.4f}")
 
-# Compare top 15
+# compare top 15
 print("\nMODEL A: REDISTRIBUTE MISSING WEIGHTS")
 print("-" * 60)
 
@@ -257,7 +256,7 @@ print(
     ].head(15).round(2).to_string(index=False)
 )
 
-# Show differences for cities with missing rent
+# show differences for cities with missing rent
 rent_column = "Average monthly rent (Euros)_Average"
 
 missing_rent = df.loc[
@@ -286,7 +285,7 @@ print(
     ].round(2).to_string(index=False)
 )
 
-# Compare against the actual final scoring file
+# compare against the actual final scoring file
 final_comparison = model_a.merge(
     final[["City", "Overall_Score", "Overall_Rank"]],
     on="City",

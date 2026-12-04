@@ -129,7 +129,7 @@ for category, details in categories.items():
 
         score_column = f"{column}_Score"
 
-        # Confirm score column exists
+        # confirm score column exists
         if score_column not in final.columns:
             check(
                 f"{category}: {column}",
@@ -138,7 +138,7 @@ for category, details in categories.items():
             )
             continue
 
-        # Find saved normalization bounds
+        # find our saved normalization bounds
         bound_row = bounds.loc[
             bounds["Indicator"] == column
         ]
@@ -181,7 +181,7 @@ for category, details in categories.items():
 
         actual = final[score_column]
 
-        # Compare scores, including missing-value locations
+        # compare scores
         matching_missing = actual.isna().equals(expected.isna())
 
         numeric_match = np.allclose(
@@ -200,7 +200,7 @@ for category, details in categories.items():
 
         indicator_results[column] = score_column
 
-        # Check score range
+        # check score range
         valid_scores = actual.dropna()
 
         check(

@@ -1,12 +1,12 @@
 
 import pandas as pd
 
-# Load the datasets that are already in wide format
+# load the datasets 
 economic = pd.read_csv("Data/Clean/economic_clean.csv")
 social = pd.read_csv("Data/Clean/social_clean.csv")
 commuting = pd.read_csv("Data/Clean/commuting_clean.csv")
 
-# Load datasets that need to be pivoted
+# Load datasets
 education_raw = pd.read_csv("Data/Clean/education_clean.csv")
 tourism_raw = pd.read_csv("Data/Clean/tourism_clean.csv")
 land_raw = pd.read_csv("Data/Clean/land_clean.csv")
@@ -33,13 +33,13 @@ def pivot_dataset(df):
     return pd.concat([averages, years], axis=1).reset_index()
 
 
-# Convert long-format datasets to wide format
+# long --> wide format
 education = pivot_dataset(education_raw)
 tourism = pivot_dataset(tourism_raw)
 land = pivot_dataset(land_raw)
 demography = pivot_dataset(demography_raw)
 
-# Combine all seven datasets using City
+# combine datacets using city
 master = economic
 
 for dataset in [
@@ -52,14 +52,14 @@ for dataset in [
 ]:
     master = master.merge(dataset, on="City", how="outer")
 
-# Sort cities alphabetically
+# sort alphabetically
 master = master.sort_values("City").reset_index(drop=True)
 
-# Save the master dataset
+
 output_file = "Data/Clean/master_city_data.csv"
 master.to_csv(output_file, index=False)
 
-# Report results
+# report results
 print("Master dataset created successfully!")
 print(f"Saved to: {output_file}")
 print(f"Number of cities: {master['City'].nunique()}")

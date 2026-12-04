@@ -1,36 +1,35 @@
 import pandas as pd
 
-# File locations
+
 input_file = "Data/Raw/Commuting to Work.xlsx"
 output_file = "Data/Clean/commuting_clean.csv"
 
-# Read the Excel file
+# Read file
 df = pd.read_excel(input_file, header=6)
 
-# Rename the first column
+# rename first column
 df = df.rename(columns={df.columns[0]: "label"})
 
-# Remove extra spaces
+# remove spaces
 df["label"] = df["label"].astype(str).str.strip()
 
-# Year columns
+# year columns
 year_columns = df.columns[1:]
 
-# Convert years to numbers
+# make years into numbers
 for col in year_columns:
     df[col] = pd.to_numeric(df[col], errors="coerce")
 
-# Remove National Total
+# remove national total
 df = df[df["label"] != "National Total"].copy()
 
-# Variables we want to keep
 variables_to_keep = [
     "Average time of journey to work (minutes)",
     "Percentage of commutes to work by public transport (%)",
     "Proportion of journeys to work by foot (percentage)"
 ]
 
-# Identify city rows
+# city rows
 city_rows = (
     df[year_columns].isna().all(axis=1)
     & df["label"].shift(-1).eq(
@@ -38,11 +37,11 @@ city_rows = (
     )
 )
 
-# Create City column
+# city column
 df["City"] = df["label"].where(city_rows)
 df["City"] = df["City"].ffill()
 
-# Track which variable each Total row belongs to
+# keep track of which variable each total belongs to
 current_variable = None
 variable_groups = []
 
@@ -53,16 +52,16 @@ for label in df["label"]:
 
 df["Variable"] = variable_groups
 
-# Keep only Total rows for our selected variables
+# keep only some of the total rows
 df = df[
     (df["label"] == "Total")
     & (df["Variable"].isin(variables_to_keep))
 ].copy()
 
-# Calculate average using available years
+# average using available years
 df["Average"] = df[year_columns].mean(axis=1, skipna=True)
 
-# Count available years
+# count available years
 df["Years Available"] = df[year_columns].notna().sum(axis=1)
 
 # Keep useful columns
@@ -73,7 +72,7 @@ cleaned = df[[
     "Years Available"
 ]]
 
-# Turn variables into columns
+# make variables into columns
 cleaned = cleaned.pivot_table(
     index="City",
     columns="Variable",
@@ -81,16 +80,14 @@ cleaned = cleaned.pivot_table(
     aggfunc="mean"
 )
 
-# Make column names easier to read
+# make columns more readable
 cleaned.columns = [
     f"{variable}_{measure}"
     for measure, variable in cleaned.columns
 ]
 
-# Turn City back into a regular column
+# return city to a regular column
 cleaned = cleaned.reset_index()
-
-# Save
 cleaned.to_csv(output_file, index=False)
 
 print("Commuting data cleaned successfully!")

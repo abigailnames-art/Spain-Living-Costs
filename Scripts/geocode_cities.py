@@ -5,18 +5,18 @@ from geopy.extra.rate_limiter import RateLimiter
 from pathlib import Path
 import time
 
-# Project paths
+# project paths
 BASE_DIR = Path(__file__).resolve().parent.parent
 INPUT_FILE = BASE_DIR / "Data" / "Clean" / "master_city_data.csv"
 OUTPUT_FILE = BASE_DIR / "Data" / "Clean" / "city_coordinates.csv"
 
-# Load city names
+# load city names
 df = pd.read_csv(INPUT_FILE)
 cities = df["City"].dropna().unique()
 
 print(f"Found {len(cities)} cities.")
 
-# Set up geocoder
+# geocoder
 geolocator = Nominatim(
     user_agent="spain_living_costs_capstone"
 )
@@ -29,7 +29,7 @@ geocode = RateLimiter(
     swallow_exceptions=True
 )
 
-# Resume from an existing file if available
+
 if OUTPUT_FILE.exists():
     coordinates = pd.read_csv(OUTPUT_FILE)
     completed_cities = set(coordinates["City"])
@@ -40,7 +40,7 @@ else:
     )
     completed_cities = set()
 
-# Look up each city
+
 for i, city in enumerate(cities, start=1):
 
     if city in completed_cities:
@@ -89,12 +89,12 @@ for i, city in enumerate(cities, start=1):
         ignore_index=True
     )
 
-    # Save after every lookup
+    
     coordinates.to_csv(OUTPUT_FILE, index=False)
 
 print("\nGeocoding complete!")
 
-# Summary
+# summary
 successful = coordinates["Latitude"].notna().sum()
 unsuccessful = len(coordinates) - successful
 
