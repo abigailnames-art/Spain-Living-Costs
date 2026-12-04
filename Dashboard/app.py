@@ -42,37 +42,179 @@ def load_data():
 
 cities, master = load_data()
 
+
+# --------------------------------------------------
+# PERSONALIZED SCORING FUNCTION
+# --------------------------------------------------
+
+def calculate_personalized_scores(cities, affordability_weight,
+                                  employment_weight, qol_weight):
+
+    results = cities.copy()
+
+    # Normalize category weights
+    total_weight = (
+        affordability_weight
+        + employment_weight
+        + qol_weight
+    )
+
+    if total_weight == 0:
+        return results
+
+    affordability_weight /= total_weight
+    employment_weight /= total_weight
+    qol_weight /= total_weight
+
+    # Recalculate overall score using existing category scores
+    results["Personalized_Score"] = (
+        results["Affordability_Score"] * affordability_weight
+        + results["Employment_Score"] * employment_weight
+        + results["Quality of Life_Score"] * qol_weight
+    )
+
+    # Only rank cities with all three category scores
+    valid_scores = (
+        results["Affordability_Score"].notna()
+        & results["Employment_Score"].notna()
+        & results["Quality of Life_Score"].notna()
+    )
+
+    results["Personalized_Score"] = (
+        results["Personalized_Score"].where(valid_scores)
+    )
+
+    results["Personalized_Rank"] = (
+        results["Personalized_Score"]
+        .rank(method="min", ascending=False)
+    )
+
+    return results.sort_values(
+        "Personalized_Score",
+        ascending=False
+    )
+
 # --------------------------------------------------
 # CUSTOM STYLING
 # --------------------------------------------------
 
 st.markdown("""
 <style>
-    .main {
-        background-color: #F8F9F7;
+    /* Main background */
+    .stApp {
+        background-color: #F7F5EF;
     }
 
-    h1 {
-        color: #173D38;
-        font-size: 42px !important;
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 3rem;
     }
 
-    h2, h3 {
-        color: #24594E;
+    /* Headings */
+    h1, h2, h3 {
+        color: #17483D !important;
     }
 
-    .subtitle {
-        color: #66736D;
-        font-size: 18px;
+    /* General text */
+    p, label, span {
+        color: #34443D;
+    }
+
+    /* Metric cards */
+    [data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        border: 1px solid #E7E2D8;
+        padding: 18px;
+        border-radius: 12px;
+    }
+
+    [data-testid="stMetricLabel"] {
+        color: #52635B !important;
+    }
+
+    [data-testid="stMetricValue"] {
+        color: #17483D !important;
+    }
+
+    /* Buttons */
+    .stButton button {
+        background-color: #24594E !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 8px !important;
+    }
+
+    .stButton button p,
+    .stButton button span {
+        color: #FFFFFF !important;
+    }
+
+    .stButton button:hover {
+        background-color: #C47758 !important;
+    }
+
+    /* Dropdowns and multiselects */
+    div[data-baseweb="select"] > div {
+        background-color: #FFFFFF !important;
+        border-color: #D9D2C5 !important;
+        color: #34443D !important;
+    }
+
+    div[data-baseweb="select"] input {
+        color: #34443D !important;
+    }
+
+    div[data-baseweb="select"] span {
+        color: #34443D !important;
+    }
+
+    /* Dropdown menus */
+    div[data-baseweb="popover"] {
+        background-color: #FFFFFF !important;
+    }
+
+    div[data-baseweb="menu"] {
+        background-color: #FFFFFF !important;
+    }
+
+    div[data-baseweb="menu"] * {
+        color: #34443D !important;
+    }
+
+    /* Expanders */
+    [data-testid="stExpander"] {
+        background-color: #FFFFFF;
+        border: 1px solid #E7E2D8;
+        border-radius: 10px;
+    }
+
+    [data-testid="stExpander"] summary {
+        color: #17483D !important;
+    }
+
+    /* Alerts */
+    [data-testid="stAlert"] p {
+        color: #17483D !important;
+    }
+
+    /* Dividers */
+    hr {
+        border-color: #DED8CC;
     }
 </style>
 """, unsafe_allow_html=True)
-
 # --------------------------------------------------
-# HEADER
+# HOMEPAGE BANNER AND INTRODUCTION
 # --------------------------------------------------
 
-st.title("🇪🇸 Where Should You Live in Spain?")
+banner_path = Path(__file__).resolve().parent / "assets" / "spain_banner.jpg"
+
+st.image(
+    str(banner_path),
+    use_container_width=True
+)
+
+st.title("Where Should You Live in Spain?")
 
 st.markdown(
     '<p class="subtitle">Discover the Spanish city that best '
@@ -80,8 +222,46 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-st.divider()
+# --------------------------------------------------
+# EXPLORE THE DASHBOARD
+# --------------------------------------------------
 
+st.markdown("## Explore the Dashboard")
+
+st.write(
+    "Use data from 112 Spanish cities to explore affordability, "
+    "employment opportunities, and quality of life. "
+    "Discover how different cities compare and find the ones "
+    "that best match your priorities."
+)
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    with st.container(border=True):
+        st.markdown("### City Profiles")
+        st.write(
+            "Explore individual cities and examine their "
+            "economic, social, and quality-of-life indicators."
+        )
+
+with col2:
+    with st.container(border=True):
+        st.markdown("### City Comparison")
+        st.write(
+            "Compare multiple Spanish cities side by side "
+            "using category scores and individual indicators."
+        )
+
+with col3:
+    with st.container(border=True):
+        st.markdown("### Personalized Rankings")
+        st.write(
+            "Adjust category weights to create rankings "
+            "based on your own priorities."
+        )
+
+st.divider()
 # --------------------------------------------------
 # DATA CONNECTION CHECK
 # --------------------------------------------------
@@ -107,8 +287,84 @@ with col3:
 
 st.success("All datasets loaded successfully!")
 
+
+
 # --------------------------------------------------
-# MAP PLACEHOLDER
+# PERSONALIZED RECOMMENDATIONS
+# --------------------------------------------------
+
+st.divider()
+
+st.header("Find Your Ideal Spanish City")
+
+st.write(
+    "Adjust the importance of each category to discover "
+    "which Spanish cities best match your priorities."
+)
+
+st.subheader("Customize Your Preferences")
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    affordability_weight = st.slider(
+        "Affordability",
+        min_value=0,
+        max_value=100,
+        value=40,
+        step=5,
+        help="How important are income, rent, and housing prices?"
+    )
+
+with col2:
+    employment_weight = st.slider(
+        "Employment",
+        min_value=0,
+        max_value=100,
+        value=30,
+        step=5,
+        help="How important are employment and economic opportunities?"
+    )
+
+with col3:
+    qol_weight = st.slider(
+        "Quality of Life",
+        min_value=0,
+        max_value=100,
+        value=30,
+        step=5,
+        help="How important are transportation, green space, life expectancy, and safety?"
+    )
+
+# Display total weight
+total_weight = (
+    affordability_weight
+    + employment_weight
+    + qol_weight
+)
+
+st.write(f"**Total preference weight: {total_weight}%**")
+
+if total_weight != 100:
+    st.warning(
+        "Your preferences must add up to 100%. "
+        "Adjust the sliders to continue."
+    )
+
+else:
+    # Calculate personalized rankings
+    personalized_cities = calculate_personalized_scores(
+        cities,
+        affordability_weight,
+        employment_weight,
+        qol_weight
+    )
+
+    st.success("Your personalized rankings are ready!")
+
+
+# --------------------------------------------------
+# MAP
 # --------------------------------------------------
 
 st.divider()
@@ -120,11 +376,39 @@ st.write(
     "Explore 112 Spanish cities and hover over a marker "
     "to discover more about each city."
 )
+# Choose what the map displays
+map_metric = st.selectbox(
+    "Color cities by:",
+    [
+        "Personalized Score",
+        "Affordability",
+        "Employment",
+        "Quality of Life"
+    ]
+)
 
-# Prepare map data
-map_data = cities.dropna(
-    subset=["Latitude", "Longitude"]
+# Select the score used to color the map
+metric_columns = {
+    "Personalized Score": "Personalized_Score",
+    "Affordability": "Affordability_Score",
+    "Employment": "Employment_Score",
+    "Quality of Life": "Quality of Life_Score"
+}
+
+map_score_column = metric_columns[map_metric]
+map_score_label = map_metric
+
+map_data = personalized_cities.dropna(
+    subset=["Latitude", "Longitude", map_score_column]
 ).copy()
+
+# Calculate rank based on the selected metric
+map_data["Selected_Metric_Rank"] = (
+    map_data[map_score_column]
+    .rank(method="min", ascending=False)
+)
+
+map_rank_column = "Selected_Metric_Rank"
 
 # Create interactive map
 
@@ -132,52 +416,46 @@ fig = px.scatter_mapbox(
     map_data,
     lat="Latitude",
     lon="Longitude",
-    color="Overall_Score",
+    color=map_score_column,
     color_continuous_scale="Viridis",
     hover_name="City",
     hover_data={
-        "Overall_Rank": True,
-        "Overall_Score": ":.2f",
-        "Affordability_Score": ":.2f",
-        "Employment_Score": ":.2f",
-        "Quality of Life_Score": ":.2f",
-        "Latitude": False,
-        "Longitude": False
-    },
+    map_rank_column: True,
+    map_score_column: ":.2f",
+    "Affordability_Score": ":.2f",
+    "Employment_Score": ":.2f",
+    "Quality of Life_Score": ":.2f",
+    "Latitude": False,
+    "Longitude": False
+},
     zoom=4.8,
     center={"lat": 40.0, "lon": -3.5},
     height=650,
     mapbox_style="open-street-map",
     size_max=14,
     labels={
-        "Overall_Rank": "Rank",
-        "Overall_Score": "Overall Score",
-        "Affordability_Score": "Affordability",
-        "Employment_Score": "Employment",
-        "Quality of Life_Score": "Quality of Life"
-    },
-    custom_data=["Overall_Rank"]
+    map_rank_column: "Selected Metric Rank",
+    map_score_column: map_score_label,
+    "Affordability_Score": "Affordability",
+    "Employment_Score": "Employment",
+    "Quality of Life_Score": "Quality of Life"
+},
+    custom_data=[map_rank_column]
 )
-
+fig.update_layout(
+    paper_bgcolor="#F7F5EF",
+    plot_bgcolor="#F7F5EF",
+    font_color="#34443D"
+)
 fig.update_traces(
     marker={"size": 11, "opacity": 0.85},
+    customdata=map_data[[map_rank_column]].to_numpy(),
     hovertemplate=(
         "<b>%{hovertext}</b><br>"
-        "Rank: %{customdata[0]}<br>"
-        "Overall Score: %{marker.color:.2f}"
+        "Selected Metric Rank: %{customdata[0]}<br>"
+        f"{map_score_label}: %{{marker.color:.2f}}"
         "<extra></extra>"
     )
-)
-
-fig.update_layout(
-    margin={"r": 0, "t": 10, "l": 0, "b": 0},
-    coloraxis_colorbar_title="Overall Score"
-)
-
-
-fig.update_layout(
-    margin={"r": 0, "t": 10, "l": 0, "b": 0},
-    coloraxis_colorbar_title="Overall Score"
 )
 
 st.plotly_chart(
@@ -185,17 +463,86 @@ st.plotly_chart(
     use_container_width=True
 )
 
+    
+# --------------------------------------------------
+# RECOMMENDATION CARDS
+# --------------------------------------------------
+
+st.subheader("Your Top 10 Recommended Cities")
+
+top_cities = personalized_cities.dropna(
+    subset=["Personalized_Score"]
+).head(10)
+
+for _, city in top_cities.iterrows():
+
+    rank = int(city["Personalized_Rank"])
+
+    with st.container(border=True):
+
+        # City heading
+        col1, col2 = st.columns([4, 1])
+
+        with col1:
+            st.subheader(f"#{rank}  {city['City']}")
+
+        with col2:
+            st.metric(
+                "Your Score",
+                f"{city['Personalized_Score']:.2f}"
+            )
+
+        # Category scores
+        score1, score2, score3 = st.columns(3)
+
+        with score1:
+            st.metric(
+                "Affordability",
+                f"{city['Affordability_Score']:.1f}/100"
+            )
+
+        with score2:
+            st.metric(
+                "Employment",
+                f"{city['Employment_Score']:.1f}/100"
+            )
+
+        with score3:
+            st.metric(
+                "Quality of Life",
+                f"{city['Quality of Life_Score']:.1f}/100"
+            )
+                    # View detailed city profile
+        if st.button(
+            "View City Profile",
+            key=f"profile_{city['City']}"
+        ):
+            st.session_state["selected_city"] = city["City"]
+            st.switch_page("pages/1_City_Profile.py")
 
 # --------------------------------------------------
-# RECOMMENDATIONS PLACEHOLDER
+# DETAILED RANKING TABLE
 # --------------------------------------------------
 
-st.header("Your Personalized Recommendations")
-st.info("Your customized city rankings will go here.")
+with st.expander("View detailed rankings and scores"):
 
-st.divider()
-
-st.caption(
-    "Data source: Instituto Nacional de Estadística (INE) | "
-    "Developed as a Data Analytics Senior Capstone Project"
-)
+        st.dataframe(
+        top_cities[
+            [
+                "Personalized_Rank",
+                "City",
+                "Personalized_Score",
+                "Affordability_Score",
+                "Employment_Score",
+                "Quality of Life_Score"
+            ]
+        ].rename(columns={
+            "Personalized_Rank": "Rank",
+            "Personalized_Score": "Your Score",
+            "Affordability_Score": "Affordability",
+            "Employment_Score": "Employment",
+            "Quality of Life_Score": "Quality of Life"
+        }).round(2),
+        hide_index=True,
+        use_container_width=True,
+    )
