@@ -203,6 +203,7 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
 # --------------------------------------------------
 # HOMEPAGE BANNER AND INTRODUCTION
 # --------------------------------------------------
@@ -222,18 +223,32 @@ st.markdown(
     unsafe_allow_html=True
 )
 
+
+# --------------------------------------------------
+# CITY DATABASE OVERVIEW
+# --------------------------------------------------
+
+st.subheader("Your Spanish City Database")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.metric("Cities Analyzed", len(cities))
+
+with col2:
+    st.metric(
+        "Cities Ranked",
+        cities["Overall_Rank"].notna().sum()
+    )
+
+st.divider()
+
+
 # --------------------------------------------------
 # EXPLORE THE DASHBOARD
 # --------------------------------------------------
 
-st.markdown("## Explore the Dashboard")
-
-st.write(
-    "Use data from 112 Spanish cities to explore affordability, "
-    "employment opportunities, and quality of life. "
-    "Discover how different cities compare and find the ones "
-    "that best match your priorities."
-)
+st.header("Explore the Dashboard")
 
 col1, col2, col3 = st.columns(3)
 
@@ -241,68 +256,48 @@ with col1:
     with st.container(border=True):
         st.markdown("### City Profiles")
         st.write(
-            "Explore individual cities and examine their "
-            "economic, social, and quality-of-life indicators."
+            "Explore individual cities and their economic, "
+            "social, and quality-of-life indicators."
         )
 
 with col2:
     with st.container(border=True):
         st.markdown("### City Comparison")
         st.write(
-            "Compare multiple Spanish cities side by side "
-            "using category scores and individual indicators."
+            "Compare Spanish cities side by side using "
+            "category scores and individual indicators."
         )
 
 with col3:
     with st.container(border=True):
         st.markdown("### Personalized Rankings")
         st.write(
-            "Adjust category weights to create rankings "
-            "based on your own priorities."
+            "Discover which cities best match your "
+            "individual priorities."
         )
 
+
 st.divider()
-# --------------------------------------------------
-# DATA CONNECTION CHECK
-# --------------------------------------------------
-
-st.subheader("Your Spanish City Database")
-
-col1, col2, col3 = st.columns(3)
-
-with col1:
-    st.metric("Cities", len(cities))
-
-with col2:
-    st.metric(
-        "Cities with Coordinates",
-        cities["Latitude"].notna().sum()
-    )
-
-with col3:
-    st.metric(
-        "Ranked Cities",
-        cities["Overall_Rank"].notna().sum()
-    )
-
-st.success("All datasets loaded successfully!")
-
 
 
 # --------------------------------------------------
 # PERSONALIZED RECOMMENDATIONS
 # --------------------------------------------------
 
-st.divider()
-
 st.header("Find Your Ideal Spanish City")
 
 st.write(
-    "Adjust the importance of each category to discover "
-    "which Spanish cities best match your priorities."
+    "Personalize your city rankings by choosing which factors "
+    "matter most to you."
 )
 
-st.subheader("Customize Your Preferences")
+st.subheader("Set Your Priorities")
+
+st.caption(
+    "Distribute 100 percentage points across the three categories. "
+    "A higher percentage gives that category more influence "
+    "on your personalized rankings."
+)
 
 col1, col2, col3 = st.columns(3)
 
@@ -343,7 +338,7 @@ total_weight = (
     + qol_weight
 )
 
-st.write(f"**Total preference weight: {total_weight}%**")
+st.write(f"**Total allocation: {total_weight}%**")
 
 if total_weight != 100:
     st.warning(
@@ -376,6 +371,12 @@ st.write(
     "Explore 112 Spanish cities and hover over a marker "
     "to discover more about each city."
 )
+
+st.caption(
+    "Larger markers highlight the top five cities for "
+    "your selected metric. Hover over a marker to see its score and ranking."
+)
+
 #  map display
 map_metric = st.selectbox(
     "Color cities by:",
@@ -417,7 +418,13 @@ fig = px.scatter_mapbox(
     lat="Latitude",
     lon="Longitude",
     color=map_score_column,
-    color_continuous_scale="Viridis",
+    color_continuous_scale=[
+    [0.0, "#F0D7C9"],
+    [0.25, "#D99C7E"],
+    [0.50, "#BC7058"],
+    [0.75, "#91483D"],
+    [1.0, "#592B35"]
+],
     hover_name="City",
     hover_data={
     map_rank_column: True,
@@ -448,7 +455,13 @@ fig.update_layout(
     font_color="#34443D"
 )
 fig.update_traces(
-    marker={"size": 11, "opacity": 0.85},
+    marker={
+        "size": [
+            12 if rank <= 5 else 9
+            for rank in map_data[map_rank_column]
+        ],
+        "opacity": 0.85
+    },
     customdata=map_data[[map_rank_column]].to_numpy(),
     hovertemplate=(
         "<b>%{hovertext}</b><br>"
